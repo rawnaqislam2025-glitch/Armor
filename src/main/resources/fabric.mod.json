@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "infinityarmor",
+  "version": "${version}",
+  "name": "Infinity Armor: Cosmic Wings",
+  "description": "A luminous cosmic armor set with animated 3D wings and powerful abilities.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.example.infinityarmor.InfinityArmor"
+    ],
+    "client": [
+      "net.example.infinityarmor.InfinityArmorClient"
+    ]
+  },
+  "mixins": [
+    "infinityarmor.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.11.3",
+    "minecraft": "1.16.5",
+    "java": ">=8",
+    "fabric": "*"
+  }
+}
