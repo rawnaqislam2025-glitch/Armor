@@ -1,0 +1,46 @@
+name: Build Infinity Armor
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '7.3.3'
+
+      - name: Build Infinity Armor
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew --no-daemon clean build
+          else
+            gradle --no-daemon clean build
+          fi
+
+      - name: Upload Infinity Armor Mod
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: InfinityArmor-Minecraft-1.16.5
+          path: build/libs/*.jar
+          if-no-files-found: error
