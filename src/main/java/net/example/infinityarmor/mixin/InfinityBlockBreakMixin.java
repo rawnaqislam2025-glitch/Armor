@@ -29,7 +29,7 @@ public abstract class InfinityBlockBreakMixin {
     public ServerPlayerEntity player;
 
     @Inject(method = "tryBreakBlock(Lnet/minecraft/util/math/BlockPos;)Z", at = @At("HEAD"), cancellable = true)
-    private void infinityarmor$breakAnyBlockWithDrop(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+    private void infinityarmor$breakAnyBlockInstantDrop(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
         if (this.world == null || this.player == null || this.world.isClient) {
             return;
         }
@@ -43,25 +43,25 @@ public abstract class InfinityBlockBreakMixin {
             return;
         }
 
-        float hardness = state.getHardness(this.world, pos);
-        if (hardness >= 0.0F) {
-            return;
-        }
-
         Block block = state.getBlock();
+        float hardness = state.getHardness(this.world, pos);
         BlockEntity blockEntity = block.hasBlockEntity() ? this.world.getBlockEntity(pos) : null;
 
-        // Spawn dropped item first (including bedrock, command blocks, barriers)
-        Item item = block.asItem();
-        if (item != null && item != Items.AIR) {
-            ItemStack dropStack = new ItemStack(item, 1);
-            Block.dropStack(this.world, pos, dropStack);
+        if (hardness < 0.0F) {
+            // Unbreakable blocks (bedrock, command blocks, barriers)
+            Item item = block.asItem();
+            if (item != null && item != Items.AIR) {
+                Block.dropStack(this.world, pos, new ItemStack(item, 1));
+            }
+            Block.dropStacks(state, this.world, pos, blockEntity, this.player, this.player.getMainHandStack());
+        } else {
+            // Normal blocks (diamond, netherite, stone, etc.) drop reliably with any hand/item
+            Item item = block.asItem();
+            if (item != null && item != Items.AIR) {
+                Block.dropStack(this.world, pos, new ItemStack(item, 1));
+            }
         }
 
-        // Also run standard drops if any exist
-        Block.dropStacks(state, this.world, pos, blockEntity, this.player, this.player.getMainHandStack());
-
-        // Remove block & play break particles/sound
         this.world.removeBlock(pos, false);
         this.world.syncWorldEvent(2001, pos, Block.getRawIdFromState(state));
 
