@@ -36,7 +36,7 @@ public abstract class PlayerAttackMixin {
             }
         }
 
-        DamageSource source = DamageSource.player(attacker).setBypassesArmor().setUnblockable().setOutOfWorld();
+        DamageSource source = DamageSource.player(attacker);
 
         if (actualTarget instanceof LivingEntity) {
             LivingEntity living = (LivingEntity) actualTarget;
