@@ -8,7 +8,8 @@
     "HungerManagerAccessor",
     "PlayerEntityMixin",
     "PlayerAttackMixin",
-    "InfinityBlockBreakMixin"
+    "InfinityBlockBreakMixin",
+    "InfinityBreakSpeedMixin"
   ],
   "client": [],
   "injectors": {
