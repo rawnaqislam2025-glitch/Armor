@@ -12,6 +12,8 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     private final ModelPart torso;
     private final ModelPart leftWing;
     private final ModelPart rightWing;
+    private final ModelPart[] leftFeathers = new ModelPart[7];
+    private final ModelPart[] rightFeathers = new ModelPart[7];
 
     public InfinityArmorModel(EquipmentSlot slot) {
         this(slot, slot == EquipmentSlot.LEGS ? 0.5F : 1.0F);
@@ -27,8 +29,8 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         this.torso.setTextureSize(64, 32);
         this.torso.setPivot(0.0F, 0.0F, 0.0F);
 
-        this.leftWing = buildWing(1);
-        this.rightWing = buildWing(-1);
+        this.leftWing = buildWing(1, this.leftFeathers);
+        this.rightWing = buildWing(-1, this.rightFeathers);
 
         if (this.slot == EquipmentSlot.CHEST) {
             buildChestplate();
@@ -42,7 +44,7 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     private void buildChestplate() {
         this.torso.setTextureSize(64, 32);
 
-        // Chestplate & back details (keep Y within torso bounds so nothing hangs down)
+        // Chestplate & back details (kept strictly on torso bounds)
         addCube(this.torso, 16, 16, -3.0F, -0.1F, -2.72F, 6.0F, 2.0F, 0.9F, 0.1F);
         addCube(this.torso, 24, 16, -1.65F, 1.65F, -3.02F, 3.3F, 4.0F, 0.8F, 0.08F);
         addCube(this.torso, 32, 16, -1.0F, 2.3F, -3.18F, 2.0F, 2.0F, 0.45F, 0.04F);
@@ -51,37 +53,53 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         addCube(this.torso, 32, 16, -4.8F, -5.8F, 5.35F, 9.6F, 5.0F, 1.8F, 0.12F);
     }
 
-    private ModelPart buildWing(int side) {
+    private ModelPart buildWing(int side, ModelPart[] featherArray) {
         ModelPart wing = new ModelPart(this);
         wing.setTextureSize(64, 32);
-        // Pushed slightly further back (+Z) and up (-Y) for huge wings
-        wing.setPivot(side * 1.6F, 1.0F, 3.6F);
+        // Positioned further back (+Z) and pitched slightly back so it doesn't shoot straight up
+        wing.setPivot(side * 1.5F, 1.5F, 3.7F);
+        wing.pitch = 0.24F;
+        wing.yaw = side * 0.42F;
 
         ModelPart shoulder = new ModelPart(this);
         shoulder.setTextureSize(64, 32);
         shoulder.setPivot(0.0F, 0.0F, 0.2F);
-        addCube(shoulder, 40, 16, side > 0 ? 0.0F : -9.0F, -2.2F, 0.0F, 9.0F, 3.5F, 1.4F, 0.06F);
+        addCube(shoulder, 40, 16, side > 0 ? 0.0F : -10.5F, -2.0F, 0.0F, 10.5F, 3.2F, 1.3F, 0.05F);
         wing.addChild(shoulder);
 
-        // 6 large overlapping feather panels per wing for a massive silhouette
-        for (int i = 0; i < 6; i++) {
+        // Wide, sweeping 7-feather array with a tapered/faded outer sweep
+        for (int i = 0; i < featherArray.length; i++) {
+            float t = i / (float) (featherArray.length - 1); // 0.0 (inner) -> 1.0 (outer)
+            float width = 13.0F - t * 4.5F;
+            float height = 10.5F - t * 3.5F;
+
             ModelPart feather = new ModelPart(this);
             feather.setTextureSize(64, 32);
-            feather.setPivot(side * (2.5F + i * 3.6F), -1.2F - i * 1.5F, 0.6F + i * 0.12F);
+            feather.setPivot(
+                    side * (2.2F + i * 4.2F),
+                    -0.5F + t * 2.2F,
+                    0.5F + i * 0.22F
+            );
             addCube(
                     feather,
                     40,
                     22,
-                    side > 0 ? 0.0F : -11.5F,
-                    -10.5F - i * 2.2F,
+                    side > 0 ? 0.0F : -width,
+                    -height * 0.65F,
                     0.0F,
-                    11.5F,
-                    11.5F,
-                    0.9F,
-                    0.03F
+                    width,
+                    height,
+                    0.85F,
+                    0.02F
             );
-            feather.roll = side * (-0.18F - i * 0.09F);
+
+            // Sweeps wide outward and back rather than straight up to the sky
+            feather.yaw = side * (0.12F + t * 0.28F);
+            feather.pitch = 0.18F + t * 0.22F;
+            feather.roll = side * (-0.32F - t * 0.25F);
+
             wing.addChild(feather);
+            featherArray[i] = feather;
         }
 
         return wing;
@@ -136,11 +154,13 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         if (this.slot != EquipmentSlot.CHEST) {
             return;
         }
-        float flap = (float) Math.sin(animationProgress * 0.15F) * (0.12F + limbDistance * 0.15F);
-        this.leftWing.yaw = 0.28F + flap;
-        this.rightWing.yaw = -0.28F - flap;
-        this.leftWing.roll = -0.16F - flap * 0.5F;
-        this.rightWing.roll = 0.16F + flap * 0.5F;
+        float flap = (float) Math.sin(animationProgress * 0.14F) * (0.10F + limbDistance * 0.14F);
+        this.leftWing.yaw = 0.42F + flap;
+        this.rightWing.yaw = -0.42F - flap;
+        this.leftWing.pitch = 0.24F + flap * 0.35F;
+        this.rightWing.pitch = 0.24F + flap * 0.35F;
+        this.leftWing.roll = -0.10F - flap * 0.45F;
+        this.rightWing.roll = 0.10F + flap * 0.45F;
     }
 
     @Override
