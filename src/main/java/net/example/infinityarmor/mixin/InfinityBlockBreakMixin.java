@@ -49,7 +49,7 @@ public abstract class InfinityBlockBreakMixin {
         }
 
         Block block = state.getBlock();
-        BlockEntity blockEntity = state.hasBlockEntity() ? this.world.getBlockEntity(pos) : null;
+        BlockEntity blockEntity = block.hasBlockEntity() ? this.world.getBlockEntity(pos) : null;
 
         // Spawn dropped item first (including bedrock, command blocks, barriers)
         Item item = block.asItem();
