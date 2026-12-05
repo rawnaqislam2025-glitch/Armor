@@ -40,23 +40,35 @@ public abstract class PlayerAttackMixin {
 
         if (actualTarget instanceof LivingEntity) {
             LivingEntity living = (LivingEntity) actualTarget;
-            living.setHealth(0.0F);
+
+            // Clear hurt invulnerability frames so rapid hits always land
+            living.hurtTime = 0;
+            living.timeUntilRegen = 0;
+
+            // Deal lethal damage while still alive so normal death & loot drops run
             living.damage(source, Float.MAX_VALUE);
+
+            if (living.isAlive() && living.getHealth() > 0.0F) {
+                living.setHealth(0.0F);
+                living.damage(source, 1.0F);
+            }
+
             if (living.isAlive()) {
                 living.kill();
-                living.remove();
             }
         } else {
             actualTarget.damage(source, Float.MAX_VALUE);
             if (actualTarget.isAlive()) {
                 actualTarget.kill();
-                actualTarget.remove();
             }
         }
 
         if (actualTarget instanceof EnderDragonEntity) {
             EnderDragonEntity dragon = (EnderDragonEntity) actualTarget;
-            dragon.setHealth(0.0F);
+            if (dragon.isAlive() && dragon.getHealth() > 0.0F) {
+                dragon.setHealth(0.0F);
+                dragon.damage(source, 1.0F);
+            }
         }
 
         ci.cancel();
