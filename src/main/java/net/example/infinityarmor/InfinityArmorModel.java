@@ -10,6 +10,12 @@ import net.minecraft.entity.LivingEntity;
 public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel<T> {
     private final EquipmentSlot slot;
     private final ModelPart torso;
+    private final ModelPart leftWing;
+    private final ModelPart rightWing;
+
+    public InfinityArmorModel(EquipmentSlot slot) {
+        this(slot, slot == EquipmentSlot.LEGS ? 0.5F : 1.0F);
+    }
 
     public InfinityArmorModel(EquipmentSlot slot, float scale) {
         super(scale, 0.0F, 64, 32);
@@ -21,18 +27,51 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         this.torso.setTextureSize(64, 32);
         this.torso.setPivot(0.0F, 0.0F, 0.0F);
 
+        this.leftWing = buildWing(1);
+        this.rightWing = buildWing(-1);
+
         if (this.slot == EquipmentSlot.CHEST) {
             buildChestplate();
+            this.torso.addChild(this.leftWing);
+            this.torso.addChild(this.rightWing);
         }
+
+        setSlotVisibility(this.slot);
     }
 
     private void buildChestplate() {
         this.torso.setTextureSize(64, 32);
 
-        // Paste your chestplate & wing cuboids here (keep Y within chest/upper-back bounds
-        // so nothing hangs down between the legs).
-        // Example:
-        // addCube(this.torso, 16, 16, -3.0F, -0.1F, -2.72F, 6.0F, 2.0F, 0.9F, 0.1F);
+        // Chestplate & back details (keep Y within torso bounds so nothing hangs down)
+        addCube(this.torso, 16, 16, -3.0F, -0.1F, -2.72F, 6.0F, 2.0F, 0.9F, 0.1F);
+        addCube(this.torso, 24, 16, -1.65F, 1.65F, -3.02F, 3.3F, 4.0F, 0.8F, 0.08F);
+        addCube(this.torso, 32, 16, -1.0F, 2.3F, -3.18F, 2.0F, 2.0F, 0.45F, 0.04F);
+        addCube(this.torso, 16, 24, -3.0F, 6.0F, -2.7F, 6.0F, 1.0F, 0.5F, 0.06F);
+        addCube(this.torso, 32, 16, -1.2F, 1.5F, 2.45F, 2.4F, 3.5F, 0.8F, 0.1F);
+        addCube(this.torso, 32, 16, -4.8F, -5.8F, 5.35F, 9.6F, 5.0F, 1.8F, 0.12F);
+    }
+
+    private ModelPart buildWing(int side) {
+        ModelPart wing = new ModelPart(this);
+        wing.setTextureSize(64, 32);
+        wing.setPivot(side * 1.5F, 2.0F, 2.5F);
+
+        ModelPart shoulder = new ModelPart(this);
+        shoulder.setTextureSize(64, 32);
+        shoulder.setPivot(0.0F, 0.0F, 0.0F);
+        addCube(shoulder, 40, 16, side > 0 ? 0.0F : -6.0F, -1.5F, 0.0F, 6.0F, 2.5F, 1.2F, 0.05F);
+        wing.addChild(shoulder);
+
+        for (int i = 0; i < 4; i++) {
+            ModelPart feather = new ModelPart(this);
+            feather.setTextureSize(64, 32);
+            feather.setPivot(side * (2.0F + i * 2.5F), -1.0F - i * 1.2F, 0.5F);
+            addCube(feather, 40, 22, side > 0 ? 0.0F : -7.0F, -6.0F - i * 1.5F, 0.0F, 7.0F, 7.0F, 0.8F, 0.02F);
+            feather.roll = side * (-0.15F - i * 0.08F);
+            wing.addChild(feather);
+        }
+
+        return wing;
     }
 
     private void addCube(
@@ -51,6 +90,46 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         part.addCuboid(x, y, z, sizeX, sizeY, sizeZ, dilation);
     }
 
+    public void setSlotVisibility(EquipmentSlot targetSlot) {
+        this.setVisible(false);
+        this.torso.visible = false;
+
+        switch (targetSlot) {
+            case HEAD:
+                this.head.visible = true;
+                this.hat.visible = true;
+                break;
+            case CHEST:
+                this.body.visible = true;
+                this.leftArm.visible = true;
+                this.rightArm.visible = true;
+                this.torso.visible = true;
+                break;
+            case LEGS:
+                this.body.visible = true;
+                this.leftLeg.visible = true;
+                this.rightLeg.visible = true;
+                break;
+            case FEET:
+                this.leftLeg.visible = true;
+                this.rightLeg.visible = true;
+                break;
+            default:
+                break;
+        }
+    }
+
+    public void animateWings(float animationProgress, float limbDistance) {
+        if (this.slot != EquipmentSlot.CHEST) {
+            return;
+        }
+        float flap = (float) Math.sin(animationProgress * 0.15F) * (0.12F + limbDistance * 0.15F);
+        this.leftWing.yaw = 0.25F + flap;
+        this.rightWing.yaw = -0.25F - flap;
+        this.leftWing.roll = -0.15F - flap * 0.5F;
+        this.rightWing.roll = 0.15F + flap * 0.5F;
+    }
+
     @Override
     public void setAngles(
             T entity,
@@ -62,7 +141,6 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     ) {
         super.setAngles(entity, limbAngle, limbDistance, animationProgress, headYaw, headPitch);
 
-        this.torso.visible = false;
         this.torso.pitch = 0.0F;
         this.torso.yaw = 0.0F;
         this.torso.roll = 0.0F;
@@ -70,9 +148,10 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         this.torso.pivotY = 0.0F;
         this.torso.pivotZ = 0.0F;
 
-        if (this.slot == EquipmentSlot.CHEST) {
-            this.torso.visible = true;
+        if (this.slot == EquipmentSlot.CHEST && this.torso.visible) {
             this.torso.copyTransform(this.body);
+        } else {
+            this.torso.visible = false;
         }
     }
 
