@@ -54,20 +54,33 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     private ModelPart buildWing(int side) {
         ModelPart wing = new ModelPart(this);
         wing.setTextureSize(64, 32);
-        wing.setPivot(side * 1.5F, 2.0F, 2.5F);
+        // Pushed slightly further back (+Z) and up (-Y) for huge wings
+        wing.setPivot(side * 1.6F, 1.0F, 3.6F);
 
         ModelPart shoulder = new ModelPart(this);
         shoulder.setTextureSize(64, 32);
-        shoulder.setPivot(0.0F, 0.0F, 0.0F);
-        addCube(shoulder, 40, 16, side > 0 ? 0.0F : -6.0F, -1.5F, 0.0F, 6.0F, 2.5F, 1.2F, 0.05F);
+        shoulder.setPivot(0.0F, 0.0F, 0.2F);
+        addCube(shoulder, 40, 16, side > 0 ? 0.0F : -9.0F, -2.2F, 0.0F, 9.0F, 3.5F, 1.4F, 0.06F);
         wing.addChild(shoulder);
 
-        for (int i = 0; i < 4; i++) {
+        // 6 large overlapping feather panels per wing for a massive silhouette
+        for (int i = 0; i < 6; i++) {
             ModelPart feather = new ModelPart(this);
             feather.setTextureSize(64, 32);
-            feather.setPivot(side * (2.0F + i * 2.5F), -1.0F - i * 1.2F, 0.5F);
-            addCube(feather, 40, 22, side > 0 ? 0.0F : -7.0F, -6.0F - i * 1.5F, 0.0F, 7.0F, 7.0F, 0.8F, 0.02F);
-            feather.roll = side * (-0.15F - i * 0.08F);
+            feather.setPivot(side * (2.5F + i * 3.6F), -1.2F - i * 1.5F, 0.6F + i * 0.12F);
+            addCube(
+                    feather,
+                    40,
+                    22,
+                    side > 0 ? 0.0F : -11.5F,
+                    -10.5F - i * 2.2F,
+                    0.0F,
+                    11.5F,
+                    11.5F,
+                    0.9F,
+                    0.03F
+            );
+            feather.roll = side * (-0.18F - i * 0.09F);
             wing.addChild(feather);
         }
 
@@ -124,10 +137,10 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
             return;
         }
         float flap = (float) Math.sin(animationProgress * 0.15F) * (0.12F + limbDistance * 0.15F);
-        this.leftWing.yaw = 0.25F + flap;
-        this.rightWing.yaw = -0.25F - flap;
-        this.leftWing.roll = -0.15F - flap * 0.5F;
-        this.rightWing.roll = 0.15F + flap * 0.5F;
+        this.leftWing.yaw = 0.28F + flap;
+        this.rightWing.yaw = -0.28F - flap;
+        this.leftWing.roll = -0.16F - flap * 0.5F;
+        this.rightWing.roll = 0.16F + flap * 0.5F;
     }
 
     @Override
