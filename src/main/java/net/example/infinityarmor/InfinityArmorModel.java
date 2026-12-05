@@ -13,6 +13,12 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     private final ModelPart wingBridge;
     private final ModelPart leftWing;
     private final ModelPart rightWing;
+    private final ModelPart leftCrownFin;
+    private final ModelPart rightCrownFin;
+    private final ModelPart leftShoulderFin;
+    private final ModelPart rightShoulderFin;
+    private final ModelPart leftBootFin;
+    private final ModelPart rightBootFin;
     private final ModelPart[] leftFeathers = new ModelPart[8];
     private final ModelPart[] rightFeathers = new ModelPart[8];
 
@@ -38,6 +44,21 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         this.leftWing = buildWing(1, this.leftFeathers);
         this.rightWing = buildWing(-1, this.rightFeathers);
 
+        this.leftCrownFin = buildMiniFin(1, -9.5F, -2.0F, 1.2F, 5.5F, 0.6F);
+        this.rightCrownFin = buildMiniFin(-1, -9.5F, -2.0F, 1.2F, 5.5F, 0.6F);
+        this.head.addChild(this.leftCrownFin);
+        this.head.addChild(this.rightCrownFin);
+
+        this.leftShoulderFin = buildMiniFin(1, -2.5F, 1.0F, 4.5F, 6.5F, 0.6F);
+        this.rightShoulderFin = buildMiniFin(-1, -2.5F, 1.0F, 4.5F, 6.5F, 0.6F);
+        this.leftArm.addChild(this.leftShoulderFin);
+        this.rightArm.addChild(this.rightShoulderFin);
+
+        this.leftBootFin = buildMiniFin(1, 6.5F, 2.5F, 3.0F, 4.5F, 0.5F);
+        this.rightBootFin = buildMiniFin(-1, 6.5F, 2.5F, 3.0F, 4.5F, 0.5F);
+        this.leftLeg.addChild(this.leftBootFin);
+        this.rightLeg.addChild(this.rightBootFin);
+
         if (this.slot == EquipmentSlot.CHEST) {
             buildChestplate();
             this.torso.addChild(this.wingBridge);
@@ -48,10 +69,19 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         setSlotVisibility(this.slot);
     }
 
+    private ModelPart buildMiniFin(int side, float pivotY, float pivotZ, float width, float height, float depth) {
+        ModelPart fin = new ModelPart(this);
+        fin.setTextureSize(64, 32);
+        fin.setPivot(side * 4.2F, pivotY, pivotZ);
+        addCube(fin, 40, 22, side > 0 ? 0.0F : -width, -height, 0.0F, width, height, depth, 0.02F);
+        fin.yaw = side * 0.25F;
+        fin.roll = side * -0.22F;
+        return fin;
+    }
+
     private void buildChestplate() {
         this.torso.setTextureSize(64, 32);
 
-        // Chestplate & back details (kept strictly on torso bounds)
         addCube(this.torso, 16, 16, -3.0F, -0.1F, -2.72F, 6.0F, 2.0F, 0.9F, 0.1F);
         addCube(this.torso, 24, 16, -1.65F, 1.65F, -3.02F, 3.3F, 4.0F, 0.8F, 0.08F);
         addCube(this.torso, 32, 16, -1.0F, 2.3F, -3.18F, 2.0F, 2.0F, 0.45F, 0.04F);
@@ -63,7 +93,6 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     private ModelPart buildWing(int side, ModelPart[] featherArray) {
         ModelPart wing = new ModelPart(this);
         wing.setTextureSize(64, 32);
-        // Slightly lower (+Y = 10.2F), behind (+Z = 4.6F), and inner edge brought close to center (side * 0.35F)
         wing.setPivot(side * 0.35F, 10.2F, 4.6F);
         wing.pitch = -0.06F;
         wing.yaw = side * 0.16F;
@@ -129,16 +158,26 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     public void setSlotVisibility(EquipmentSlot targetSlot) {
         this.setVisible(false);
         this.torso.visible = false;
+        this.leftCrownFin.visible = false;
+        this.rightCrownFin.visible = false;
+        this.leftShoulderFin.visible = false;
+        this.rightShoulderFin.visible = false;
+        this.leftBootFin.visible = false;
+        this.rightBootFin.visible = false;
 
         switch (targetSlot) {
             case HEAD:
                 this.head.visible = true;
                 this.hat.visible = true;
+                this.leftCrownFin.visible = true;
+                this.rightCrownFin.visible = true;
                 break;
             case CHEST:
                 this.body.visible = true;
                 this.leftArm.visible = true;
                 this.rightArm.visible = true;
+                this.leftShoulderFin.visible = true;
+                this.rightShoulderFin.visible = true;
                 this.torso.visible = true;
                 break;
             case LEGS:
@@ -149,6 +188,8 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
             case FEET:
                 this.leftLeg.visible = true;
                 this.rightLeg.visible = true;
+                this.leftBootFin.visible = true;
+                this.rightBootFin.visible = true;
                 break;
             default:
                 break;
@@ -156,16 +197,26 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     }
 
     public void animateWings(float animationProgress, float limbDistance) {
-        if (this.slot != EquipmentSlot.CHEST) {
-            return;
+        float wave = (float) Math.sin(animationProgress * 0.13F);
+        float flutter = wave * (0.07F + limbDistance * 0.10F);
+
+        if (this.slot == EquipmentSlot.CHEST) {
+            this.leftWing.pitch = -0.06F + flutter * 0.25F;
+            this.rightWing.pitch = -0.06F + flutter * 0.25F;
+            this.leftWing.yaw = 0.16F + flutter;
+            this.rightWing.yaw = -0.16F - flutter;
+            this.leftWing.roll = -0.04F - flutter * 0.25F;
+            this.rightWing.roll = 0.04F + flutter * 0.25F;
+
+            this.leftShoulderFin.roll = -0.22F - flutter * 0.5F;
+            this.rightShoulderFin.roll = 0.22F + flutter * 0.5F;
+        } else if (this.slot == EquipmentSlot.HEAD) {
+            this.leftCrownFin.roll = -0.22F - flutter * 0.35F;
+            this.rightCrownFin.roll = 0.22F + flutter * 0.35F;
+        } else if (this.slot == EquipmentSlot.FEET) {
+            this.leftBootFin.yaw = 0.25F + flutter * 0.4F;
+            this.rightBootFin.yaw = -0.25F - flutter * 0.4F;
         }
-        float flap = (float) Math.sin(animationProgress * 0.13F) * (0.07F + limbDistance * 0.10F);
-        this.leftWing.pitch = -0.06F + flap * 0.25F;
-        this.rightWing.pitch = -0.06F + flap * 0.25F;
-        this.leftWing.yaw = 0.16F + flap;
-        this.rightWing.yaw = -0.16F - flap;
-        this.leftWing.roll = -0.04F - flap * 0.25F;
-        this.rightWing.roll = 0.04F + flap * 0.25F;
     }
 
     @Override
