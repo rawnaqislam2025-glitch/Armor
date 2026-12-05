@@ -10,6 +10,7 @@ import net.minecraft.entity.LivingEntity;
 public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel<T> {
     private final EquipmentSlot slot;
     private final ModelPart torso;
+    private final ModelPart wingBridge;
     private final ModelPart leftWing;
     private final ModelPart rightWing;
     private final ModelPart[] leftFeathers = new ModelPart[8];
@@ -29,11 +30,17 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         this.torso.setTextureSize(64, 32);
         this.torso.setPivot(0.0F, 0.0F, 0.0F);
 
+        this.wingBridge = new ModelPart(this);
+        this.wingBridge.setTextureSize(64, 32);
+        this.wingBridge.setPivot(0.0F, 10.2F, 4.6F);
+        addCube(this.wingBridge, 40, 16, -4.5F, -2.5F, -0.4F, 9.0F, 4.5F, 1.5F, 0.06F);
+
         this.leftWing = buildWing(1, this.leftFeathers);
         this.rightWing = buildWing(-1, this.rightFeathers);
 
         if (this.slot == EquipmentSlot.CHEST) {
             buildChestplate();
+            this.torso.addChild(this.wingBridge);
             this.torso.addChild(this.leftWing);
             this.torso.addChild(this.rightWing);
         }
@@ -56,27 +63,26 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     private ModelPart buildWing(int side, ModelPart[] featherArray) {
         ModelPart wing = new ModelPart(this);
         wing.setTextureSize(64, 32);
-        // Placed lower down on the back (+Y = 8.0F), cleanly behind (+Z = 4.5F), and straighter (-0.06F pitch)
-        wing.setPivot(side * 1.5F, 8.0F, 4.5F);
+        // Slightly lower (+Y = 10.2F), behind (+Z = 4.6F), and inner edge brought close to center (side * 0.35F)
+        wing.setPivot(side * 0.35F, 10.2F, 4.6F);
         wing.pitch = -0.06F;
-        wing.yaw = side * 0.22F;
+        wing.yaw = side * 0.16F;
 
         ModelPart shoulder = new ModelPart(this);
         shoulder.setTextureSize(64, 32);
-        shoulder.setPivot(0.0F, 0.0F, 0.2F);
-        addCube(shoulder, 40, 16, side > 0 ? 0.0F : -12.0F, -2.5F, 0.0F, 12.0F, 4.0F, 1.4F, 0.06F);
+        shoulder.setPivot(0.0F, 0.0F, 0.1F);
+        addCube(shoulder, 40, 16, side > 0 ? -1.0F : -11.5F, -2.5F, 0.0F, 12.5F, 4.2F, 1.4F, 0.06F);
         wing.addChild(shoulder);
 
-        // Tall, straighter, oversized blades/feathers bigger than the player model
         for (int i = 0; i < featherArray.length; i++) {
-            float t = i / (float) (featherArray.length - 1); // 0.0 (inner/tallest) -> 1.0 (outer)
+            float t = i / (float) (featherArray.length - 1);
             float width = 12.5F - t * 2.5F;
             float height = 40.0F - t * 8.0F;
 
             ModelPart feather = new ModelPart(this);
             feather.setTextureSize(64, 32);
             feather.setPivot(
-                    side * (2.2F + i * 4.0F),
+                    side * (0.8F + i * 3.8F),
                     -1.0F - (1.0F - t) * 2.0F,
                     0.5F + i * 0.3F
             );
@@ -93,10 +99,9 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
                     0.03F
             );
 
-            // Straighter vertical/back alignment so it doesn't bend heavily
             feather.pitch = -0.04F - (1.0F - t) * 0.06F;
-            feather.yaw = side * (0.08F + t * 0.14F);
-            feather.roll = side * (-0.06F - t * 0.10F);
+            feather.yaw = side * (0.06F + t * 0.12F);
+            feather.roll = side * (-0.05F - t * 0.09F);
 
             wing.addChild(feather);
             featherArray[i] = feather;
@@ -157,10 +162,10 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         float flap = (float) Math.sin(animationProgress * 0.13F) * (0.07F + limbDistance * 0.10F);
         this.leftWing.pitch = -0.06F + flap * 0.25F;
         this.rightWing.pitch = -0.06F + flap * 0.25F;
-        this.leftWing.yaw = 0.22F + flap;
-        this.rightWing.yaw = -0.22F - flap;
-        this.leftWing.roll = -0.05F - flap * 0.30F;
-        this.rightWing.roll = 0.05F + flap * 0.30F;
+        this.leftWing.yaw = 0.16F + flap;
+        this.rightWing.yaw = -0.16F - flap;
+        this.leftWing.roll = -0.04F - flap * 0.25F;
+        this.rightWing.roll = 0.04F + flap * 0.25F;
     }
 
     @Override
