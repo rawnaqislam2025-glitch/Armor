@@ -56,30 +56,29 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
     private ModelPart buildWing(int side, ModelPart[] featherArray) {
         ModelPart wing = new ModelPart(this);
         wing.setTextureSize(64, 32);
-        // Anchored lower on the back (+Y = 5.0F) and cleanly behind (+Z = 4.2F)
-        wing.setPivot(side * 1.4F, 5.0F, 4.2F);
-        wing.pitch = -0.22F;
-        wing.yaw = side * 0.24F;
+        // Placed lower down on the back (+Y = 8.0F), cleanly behind (+Z = 4.5F), and straighter (-0.06F pitch)
+        wing.setPivot(side * 1.5F, 8.0F, 4.5F);
+        wing.pitch = -0.06F;
+        wing.yaw = side * 0.22F;
 
-        // Heavy reaper wing brace / spine mount on the back
         ModelPart shoulder = new ModelPart(this);
         shoulder.setTextureSize(64, 32);
         shoulder.setPivot(0.0F, 0.0F, 0.2F);
-        addCube(shoulder, 40, 16, side > 0 ? 0.0F : -11.0F, -3.0F, 0.0F, 11.0F, 4.5F, 1.5F, 0.06F);
+        addCube(shoulder, 40, 16, side > 0 ? 0.0F : -12.0F, -2.5F, 0.0F, 12.0F, 4.0F, 1.4F, 0.06F);
         wing.addChild(shoulder);
 
-        // 8 towering, sweeping Death Reaper blades/feathers bigger than the whole body
+        // Tall, straighter, oversized blades/feathers bigger than the player model
         for (int i = 0; i < featherArray.length; i++) {
-            float t = i / (float) (featherArray.length - 1); // 0.0 (inner/tallest) -> 1.0 (outer sweep)
-            float width = 10.5F - t * 2.5F;
-            float height = 28.0F - t * 6.5F;
+            float t = i / (float) (featherArray.length - 1); // 0.0 (inner/tallest) -> 1.0 (outer)
+            float width = 12.5F - t * 2.5F;
+            float height = 40.0F - t * 8.0F;
 
             ModelPart feather = new ModelPart(this);
             feather.setTextureSize(64, 32);
             feather.setPivot(
-                    side * (2.0F + i * 3.4F),
-                    -2.0F - (1.0F - t) * 2.5F,
-                    0.5F + i * 0.35F
+                    side * (2.2F + i * 4.0F),
+                    -1.0F - (1.0F - t) * 2.0F,
+                    0.5F + i * 0.3F
             );
             addCube(
                     feather,
@@ -94,10 +93,10 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
                     0.03F
             );
 
-            // Sweeps tall, dramatic, and backward like reaper blades
-            feather.pitch = -0.18F - (1.0F - t) * 0.22F;
-            feather.yaw = side * (0.10F + t * 0.22F);
-            feather.roll = side * (-0.16F - t * 0.22F);
+            // Straighter vertical/back alignment so it doesn't bend heavily
+            feather.pitch = -0.04F - (1.0F - t) * 0.06F;
+            feather.yaw = side * (0.08F + t * 0.14F);
+            feather.roll = side * (-0.06F - t * 0.10F);
 
             wing.addChild(feather);
             featherArray[i] = feather;
@@ -155,13 +154,13 @@ public class InfinityArmorModel<T extends LivingEntity> extends BipedEntityModel
         if (this.slot != EquipmentSlot.CHEST) {
             return;
         }
-        float flap = (float) Math.sin(animationProgress * 0.13F) * (0.09F + limbDistance * 0.12F);
-        this.leftWing.pitch = -0.22F + flap * 0.35F;
-        this.rightWing.pitch = -0.22F + flap * 0.35F;
-        this.leftWing.yaw = 0.24F + flap;
-        this.rightWing.yaw = -0.24F - flap;
-        this.leftWing.roll = -0.10F - flap * 0.40F;
-        this.rightWing.roll = 0.10F + flap * 0.40F;
+        float flap = (float) Math.sin(animationProgress * 0.13F) * (0.07F + limbDistance * 0.10F);
+        this.leftWing.pitch = -0.06F + flap * 0.25F;
+        this.rightWing.pitch = -0.06F + flap * 0.25F;
+        this.leftWing.yaw = 0.22F + flap;
+        this.rightWing.yaw = -0.22F - flap;
+        this.leftWing.roll = -0.05F - flap * 0.30F;
+        this.rightWing.roll = 0.05F + flap * 0.30F;
     }
 
     @Override
