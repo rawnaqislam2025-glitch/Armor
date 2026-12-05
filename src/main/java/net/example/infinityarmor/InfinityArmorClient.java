@@ -31,17 +31,28 @@ public class InfinityArmorClient implements ClientModInitializer {
     }
 
     private static class InfinityArmorFeature<T extends LivingEntity, M extends BipedEntityModel<T>> extends FeatureRenderer<T, M> {
-        private final InfinityArmorModel helmetModel = new InfinityArmorModel(EquipmentSlot.HEAD);
-        private final InfinityArmorModel chestModel = new InfinityArmorModel(EquipmentSlot.CHEST);
-        private final InfinityArmorModel leggingsModel = new InfinityArmorModel(EquipmentSlot.LEGS);
-        private final InfinityArmorModel bootsModel = new InfinityArmorModel(EquipmentSlot.FEET);
+        private final InfinityArmorModel<T> helmetModel = new InfinityArmorModel<>(EquipmentSlot.HEAD);
+        private final InfinityArmorModel<T> chestModel = new InfinityArmorModel<>(EquipmentSlot.CHEST);
+        private final InfinityArmorModel<T> leggingsModel = new InfinityArmorModel<>(EquipmentSlot.LEGS);
+        private final InfinityArmorModel<T> bootsModel = new InfinityArmorModel<>(EquipmentSlot.FEET);
 
         public InfinityArmorFeature(FeatureRendererContext<T, M> context) {
             super(context);
         }
 
         @Override
-        public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, T entity, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+        public void render(
+                MatrixStack matrices,
+                VertexConsumerProvider vertexConsumers,
+                int light,
+                T entity,
+                float limbAngle,
+                float limbDistance,
+                float tickDelta,
+                float animationProgress,
+                float headYaw,
+                float headPitch
+        ) {
             this.renderSlot(matrices, vertexConsumers, entity, EquipmentSlot.HEAD, LAYER_1, animationProgress, limbDistance);
             this.renderSlot(matrices, vertexConsumers, entity, EquipmentSlot.CHEST, LAYER_1, animationProgress, limbDistance);
             this.renderSlot(matrices, vertexConsumers, entity, EquipmentSlot.LEGS, LAYER_2, animationProgress, limbDistance);
@@ -49,7 +60,15 @@ public class InfinityArmorClient implements ClientModInitializer {
         }
 
         @SuppressWarnings("unchecked")
-        private void renderSlot(MatrixStack matrices, VertexConsumerProvider vertexConsumers, T entity, EquipmentSlot slot, Identifier texture, float animationProgress, float limbDistance) {
+        private void renderSlot(
+                MatrixStack matrices,
+                VertexConsumerProvider vertexConsumers,
+                T entity,
+                EquipmentSlot slot,
+                Identifier texture,
+                float animationProgress,
+                float limbDistance
+        ) {
             ItemStack stack = entity.getEquippedStack(slot);
             if (stack.isEmpty() || !(stack.getItem() instanceof ArmorItem)) {
                 return;
@@ -60,7 +79,7 @@ public class InfinityArmorClient implements ClientModInitializer {
                 return;
             }
 
-            InfinityArmorModel model;
+            InfinityArmorModel<T> model;
             switch (slot) {
                 case HEAD:
                     model = this.helmetModel;
@@ -80,7 +99,9 @@ public class InfinityArmorClient implements ClientModInitializer {
 
             this.getContextModel().setAttributes((BipedEntityModel<T>) model);
             model.setSlotVisibility(slot);
-            model.animateWings(animationProgress, limbDistance);
+            if (slot == EquipmentSlot.CHEST) {
+                model.animateWings(animationProgress, limbDistance);
+            }
 
             RenderLayer layer = RenderLayer.getEyes(texture);
             VertexConsumer vertexConsumer = ItemRenderer.getArmorGlintConsumer(vertexConsumers, layer, true, stack.hasGlint());
